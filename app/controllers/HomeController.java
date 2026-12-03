@@ -73,6 +73,7 @@ import akka.util.ByteString;
 import apps.Convert;
 import controllers.Accept.Format;
 import models.AuthorityResource;
+import models.CsvConverter;
 import models.GndOntology;
 import models.RdfConverter;
 import models.RdfConverter.RdfFormat;
@@ -500,7 +501,7 @@ public class HomeController extends Controller implements WSBodyReadables, WSBod
 			SearchResponse response = index.query(queryString, filter, sort, from, size);
 			response().setHeader("Access-Control-Allow-Origin", "*");
 			String[] formatAndConfig = format == null ? new String[] {} : format.split(":");
-			boolean returnSuggestions = formatAndConfig.length == 2;
+			boolean returnSuggestions = responseFormat == Format.JSON_LD && formatAndConfig.length == 2;
 			if (returnSuggestions) {
 				List<Map<String, Object>> hits = Arrays.asList(response.getHits().getHits()).stream()
 						.map(hit -> hit.getSource()).collect(Collectors.toList());
@@ -516,6 +517,10 @@ public class HomeController extends Controller implements WSBodyReadables, WSBod
 				response().setHeader("Content-Disposition",
 						String.format("attachment; filename=\"rppd-bulk-%s.jsonl\"", System.currentTimeMillis()));
 				return jsonLines(queryString, filter, response);
+			}
+			case CSV: //
+			case TSV: {
+				return csvResult(response, formatAndConfig, responseFormat);
 			}
 			default: {
 				return ok(returnAsJson(q, response)).as(config("index.content"));
@@ -582,6 +587,27 @@ public class HomeController extends Controller implements WSBodyReadables, WSBod
 				return ByteString.fromString(iterator.next().getSourceAsString() + "\n");
 			}
 		};
+	}
+
+	/**
+	 * @param response
+	 *            The search response to export
+	 * @param formatAndConfig
+	 *            The requested format, split on ":" (the second part holds the
+	 *            optional, comma-separated field list)
+	 * @param format
+	 *            The selected {@link Format} (CSV or TSV)
+	 * @return The [C*]SV result for the given search hits
+	 */
+	private Result csvResult(SearchResponse response, String[] formatAndConfig, Format format) {
+		String separator = format == Format.CSV ? CsvConverter.DEFAULT_SEPARATOR : CsvConverter.TAB_SEPARATOR;
+		String fields = formatAndConfig.length > 1 && !formatAndConfig[1].isEmpty() ? formatAndConfig[1]
+				: CsvConverter.DEFAULT_FIELDS;
+		List<Map<String, Object>> hits = Arrays.asList(response.getHits().getHits()).stream()
+				.map(hit -> hit.getSource()).collect(Collectors.toList());
+		response().setHeader("Content-Disposition",
+				String.format("attachment; filename=\"rppd.%s\"", format == Format.CSV ? "csv" : "tsv"));
+		return result(CsvConverter.toCsv(Json.toJson(hits).toString(), fields, separator), format.types[0]);
 	}
 
 	private Result htmlSearch(String q, String name, String place, String subject,

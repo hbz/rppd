@@ -23,6 +23,8 @@ public class Accept {
 		JSON_LINES("jsonl", "application/x-jsonlines"), //
 		HTML("html", "text/html"), //
 		PREVIEW("preview", "text/html"), //
+		CSV("csv(:.+)?", "text/csv"), //
+		TSV("tsv(:.+)?", "text/tab-separated-values"), //
 		RDF_XML("rdf", "application/rdf+xml", "application/xml", "text/xml"), //
 		N_TRIPLE("nt", "application/n-triples", "text/plain"), //
 		TURTLE("ttl", "text/turtle", "application/x-turtle");

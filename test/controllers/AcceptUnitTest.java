@@ -47,6 +47,10 @@ public class AcceptUnitTest {
 				{ fakeRequest(), "ttl", /*->*/ "ttl" }, //
 				{ fakeRequest(), "nt", /*->*/ "nt" }, //
 				{ fakeRequest(), "jsonl", /*->*/ "jsonl" }, //
+				{ fakeRequest(), "csv", /*->*/ "csv" }, //
+				{ fakeRequest(), "tsv", /*->*/ "tsv" }, //
+				{ fakeRequest(), "csv:preferredName", /*->*/ "csv(:.+)" }, //
+				{ fakeRequest(), "tsv:preferredName", /*->*/ "tsv(:.+)" }, //
 				{ fakeRequest(), "jsonfoo", /*->*/ null },
 				// supported content types, no format parameter given:
 				{ fakeRequest().header("Accept", "text/html"), null, /*->*/ "html" },
@@ -60,6 +64,8 @@ public class AcceptUnitTest {
 				{ fakeRequest().header("Accept", "application/rdf+xml"), null, /*->*/ "rdf" },
 				{ fakeRequest().header("Accept", "text/xml"), null, /*->*/ "rdf" },
 				{ fakeRequest().header("Accept", "application/x-jsonlines"), null, /*->*/ "jsonl" },
+				{ fakeRequest().header("Accept", "text/csv"), null, /*->*/ "csv" },
+				{ fakeRequest().header("Accept", "text/tab-separated-values"), null, /*->*/ "tsv" },
 				// unsupported content types:
 				{ fakeRequest(), "xml", /*->*/ null }, //
 				{ fakeRequest().header("Accept", "application/pdf"), null, /*->*/ null },
