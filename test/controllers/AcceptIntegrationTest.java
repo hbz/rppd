@@ -56,6 +56,15 @@ public class AcceptIntegrationTest extends IndexTest {
 			{ fakeRequest(GET, "/search?format=jsonl"), /*->*/ "application/x-jsonlines" },
 			{ fakeRequest(GET, "/search?q=*&format=jsonl"), /*->*/ "application/x-jsonlines" },
 			{ fakeRequest(GET, "/search?q=vwxyz&format=jsonl"), /*->*/ "application/x-jsonlines" },
+			// search, CSV/TSV format as query param:
+			{ fakeRequest(GET, "/search?q=*&format=csv"), /*->*/ "text/csv" },
+			{ fakeRequest(GET, "/search?q=*&format=csv:preferredName"), /*->*/ "text/csv" },
+			{ fakeRequest(GET, "/search?q=*&format=csv:preferredName,professionOrOccupation"), /*->*/ "text/csv" },
+			{ fakeRequest(GET, "/search?q=*&format=tsv"), /*->*/ "text/tab-separated-values" },
+			{ fakeRequest(GET, "/search?q=*&format=tsv:preferredName"), /*->*/ "text/tab-separated-values" },
+			// search, CSV/TSV format via header:
+			{ fakeRequest(GET, "/search?q=*").header("Accept", "text/csv"), /*->*/ "text/csv" },
+			{ fakeRequest(GET, "/search?q=*").header("Accept", "text/tab-separated-values"), /*->*/ "text/tab-separated-values" },
 			// search, other formats as query param:
 			{ fakeRequest(GET, "/search?q=*&format=html"), /*->*/ "text/html" },
 			// search, other formats via header:
