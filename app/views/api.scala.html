@@ -57,9 +57,11 @@ $('input.search-gnd').autocomplete({
 
   <p>Standardmäßig liefert dieser Dienst strukturierte API-Antworten (als JSON):</p>
   <p><code>curl https://lobid.org@routes.HomeController.authority("4074335-4")</code></p>
-  <p>Er unterstützt Content-Negotiation über den Accept-Header für JSON (application/json) und HTML (text/html):</p>
+  <p>Er unterstützt Content-Negotiation über den Accept-Header für JSON (application/json), CSV (text/csv), TSV (text/tab-separated-values), JSON lines (application/x-jsonlines) und HTML (text/html):</p>
   <p><code>curl --header "Accept: application/json" https://lobid.org@routes.HomeController.search("london")</code></p>
-  <p>Der Query-Parameter "format" (Werte: html,json,jsonl) kann verwendet werden, um den Accept-Header aufzuheben, z.B. zur Anzeige von JSON im Browser:</p>
+  <p><code>curl --header "Accept: text/csv" https://lobid.org@routes.HomeController.search("london")</code></p>
+  <p><code>curl --header "Accept: text/tab-separated-values" https://lobid.org@routes.HomeController.search("london")</code></p>
+  <p>Der Query-Parameter "format" (Werte: html,json,jsonl,csv,tsv) kann verwendet werden, um den Accept-Header aufzuheben, z.B. zur Anzeige von JSON im Browser:</p>
   <p><a href='@routes.HomeController.authority("4074335-4", format="json")'>@routes.HomeController.authority("4074335-4", format="json")</a></p>
   <p>Der Wert des Format-Parameters kann für Einzeltreffer auch in URLs als Dateiendung verwendet werden:</p>
   <p><a href='@routes.HomeController.authorityDotFormat("4074335-4", format="json")'>@routes.HomeController.authorityDotFormat("4074335-4", format="json")</a></p>
@@ -72,6 +74,14 @@ $('input.search-gnd').autocomplete({
   <p>Für größere Anfragen kann die Antwort als gzip komprimiert werden:</p>
   <p><code>curl --header "Accept-Encoding: gzip" "https://lobid.org@java.net.URLDecoder.decode(routes.HomeController.search("type:Company", format="jsonl").toString, "UTF-8")" > companies.gz</code></p>
   <p>Siehe auch diesen Abschnitt zu <a href="http://blog.lobid.org/2018/07/02/lobid-update.html#bulk-downloads">Bulk-Downloads in unserem Blog</a>.</p>
+
+  <h2 id='csv'>CSV-Export <small><a href='#csv'><span class='glyphicon glyphicon-link'></span></a></small></h2>
+  @desc("Standardfelder (\"format=csv\")", routes.HomeController.search("Twain", format="csv"))
+  @desc("Benutzerdefinierte Felder (\"format\": zu verwendende Felder im Format \"csv:feld1,feld2\")", routes.HomeController.search("Twain", format="csv:preferredName,dateOfBirth-dateOfDeath,professionOrOccupation,gender"))
+
+  <h2 id='tsv'>TSV-Export <small><a href='#tsv'><span class='glyphicon glyphicon-link'></span></a></small></h2>
+  @desc("Standardfelder (\"format=tsv\")", routes.HomeController.search("Twain", format="tsv"))
+  @desc("Benutzerdefinierte Felder (\"format\": zu verwendende Felder im Format \"tsv:feld1,feld2\")", routes.HomeController.search("Twain", format="tsv:preferredName,dateOfBirth-dateOfDeath,professionOrOccupation,gender"))
 
   <h2 id="auto-complete">Autovervollständigung <small><a href='#auto-complete'><span class='glyphicon glyphicon-link'></span></a></small></h2>
   <p>Die API unterstützt ein spezielles Antwortformat mit Vorschlägen zur Autovervollständigung.</p>

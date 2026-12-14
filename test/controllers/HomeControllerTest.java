@@ -29,6 +29,8 @@ public class HomeControllerTest extends IndexTest {
 		return Arrays.asList(new Object[][] { //
 				// index
 				{ routes.HomeController.index().toString(), Status.OK }, //
+				// api
+				{ routes.HomeController.api().toString(), Status.OK }, //
 				// beacon
 				{ routes.HomeController.beacon().toString(), Status.OK }, //
 				// search
